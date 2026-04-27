@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GIDC Plot Details – Gujarat Industrial Development Corporation</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink:       #0F1A2B;
+  --ink-mid:   #1C2E45;
+  --ink-soft:  #253C59;
+  --gold:      #D4962A;
+  --gold-lt:   #F5B84C;
+  --gold-dim:  #A3711E;
+  --teal:      #1D9E8F;
+  --teal-lt:   #3DC4B4;
+  --sky:       #4A90D9;
+  --white:     #FFFFFF;
+  --off:       #F7F5F0;
+  --slate-100: #EAE8E2;
+  --slate-300: #B8B4A8;
+  --slate-500: #7A7568;
+  --slate-700: #4A4640;
+  --red:       #C0392B;
+  --green:     #1E8A4C;
+  --sans: 'DM Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--off);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Page header ── */
+.page-header {
+  background: var(--ink);
+  position: relative;
+  overflow: hidden;
+  padding: 0 2.5rem;
+}
+.page-header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent, transparent 60px,
+    rgba(255,255,255,0.018) 60px, rgba(255,255,255,0.018) 61px
+  );
+}
+.header-top {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 62px; position: relative; z-index: 1;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.logo-row { display: flex; align-items: center; gap: 14px; }
+.hex {
+  width: 40px; height: 40px;
+  background: var(--gold);
+  clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; color: var(--ink); letter-spacing: 0.5px;
+}
+.logo-text .sup { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+.logo-text .main { font-size: 15px; font-weight: 600; color: var(--white); }
+.header-nav { display: flex; gap: 1.5rem; }
+.header-nav a { font-size: 12px; color: rgba(255,255,255,0.45); text-decoration: none; letter-spacing: 0.5px; transition: color 0.2s; }
+.header-nav a:hover, .header-nav a.cur { color: var(--gold-lt); }
+
+.header-body {
+  padding: 2rem 0 2.5rem;
+  position: relative; z-index: 1;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem;
+}
+.plot-breadcrumb { font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 1px; margin-bottom: 0.6rem; }
+.plot-title { font-size: 28px; font-weight: 600; color: var(--white); letter-spacing: -0.3px; }
+.plot-subtitle { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 0.3rem; }
+.plot-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1rem; }
+.chip {
+  font-size: 11px; font-weight: 500; padding: 4px 12px;
+  border-radius: 99px; letter-spacing: 0.3px;
+}
+.chip.gold { background: rgba(212,150,42,0.2); color: var(--gold-lt); border: 1px solid rgba(212,150,42,0.3); }
+.chip.teal { background: rgba(29,158,143,0.2); color: var(--teal-lt); border: 1px solid rgba(29,158,143,0.3); }
+.chip.sky  { background: rgba(74,144,217,0.2); color: #8BBDE8; border: 1px solid rgba(74,144,217,0.3); }
+.header-meta { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; text-align: right; }
+.meta-item { font-size: 12px; color: rgba(255,255,255,0.4); }
+.meta-item strong { color: rgba(255,255,255,0.75); font-weight: 500; }
+.status-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; padding: 5px 14px;
+  border-radius: 99px; margin-bottom: 0.5rem;
+}
+.status-pill.active { background: rgba(30,138,76,0.25); color: #5CD48A; border: 1px solid rgba(30,138,76,0.35); }
+.status-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* ── Tab bar ── */
+.tab-bar {
+  background: var(--white);
+  border-bottom: 2px solid var(--slate-100);
+  padding: 0 2.5rem;
+  display: flex; gap: 0;
+  position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.tab-btn {
+  font-family: var(--sans); font-size: 13px; font-weight: 500;
+  color: var(--slate-500); padding: 1rem 1.5rem;
+  border: none; background: none; cursor: pointer;
+  border-bottom: 3px solid transparent; margin-bottom: -2px;
+  transition: all 0.2s; display: flex; align-items: center; gap: 7px;
+  white-space: nowrap;
+}
+.tab-btn:hover { color: var(--ink); }
+.tab-btn.active { color: var(--gold-dim); border-bottom-color: var(--gold); }
+.tab-icon { font-size: 15px; }
+
+/* ── Body ── */
+.page-body {
+  max-width: 1080px; margin: 0 auto; width: 100%;
+  padding: 2.5rem 2.5rem 4rem;
+  flex: 1;
+}
+
+/* ── Section Cards ── */
+.section-card {
+  background: var(--white);
+  border: 1px solid var(--slate-100);
+  border-radius: 14px;
+  margin-bottom: 2rem;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  animation: fadeUp 0.4s ease both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.section-card:nth-child(2) { animation-delay: 0.08s; }
+.section-card:nth-child(3) { animation-delay: 0.16s; }
+
+.section-head {
+  display: flex; align-items: center; gap: 14px;
+  padding: 1.2rem 1.75rem;
+  border-bottom: 1px solid var(--slate-100);
+}
+.section-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.section-icon.gold { background: rgba(212,150,42,0.1); }
+.section-icon.teal { background: rgba(29,158,143,0.1); }
+.section-icon.sky  { background: rgba(74,144,217,0.1); }
+.section-head-text .sec-num { font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--slate-300); }
+.section-head-text .sec-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+.section-actions { margin-left: auto; display: flex; gap: 8px; }
+.btn-edit {
+  font-family: var(--sans); font-size: 12px; font-weight: 500;
+  border: 1px solid var(--slate-100); color: var(--slate-500);
+  background: none; padding: 5px 14px; border-radius: 7px;
+  cursor: pointer; transition: all 0.15s;
+}
+.btn-edit:hover { border-color: var(--gold); color: var(--gold-dim); }
+
+/* ── Fields Grid ── */
+.fields-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+}
+.field-cell {
+  padding: 1.25rem 1.75rem;
+  border-right: 1px solid var(--slate-100);
+  border-bottom: 1px solid var(--slate-100);
+  transition: background 0.15s;
+  position: relative;
+}
+.field-cell:hover { background: rgba(212,150,42,0.03); }
+.field-cell:nth-child(3n) { border-right: none; }
+.field-cell:nth-last-child(-n+3) { border-bottom: none; }
+.field-cell.wide {
+  grid-column: span 2;
+}
+.field-cell.full {
+  grid-column: span 3;
+  border-right: none;
+}
+.field-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--slate-300);
+  margin-bottom: 0.5rem;
+  display: flex; align-items: center; gap: 6px;
+}
+.field-label .lnum {
+  font-size: 9px; background: var(--slate-100); color: var(--slate-500);
+  padding: 1px 5px; border-radius: 4px; font-weight: 700; letter-spacing: 0;
+}
+.field-value {
+  font-size: 15px; font-weight: 500; color: var(--ink);
+  display: flex; align-items: center; gap: 8px;
+}
+.field-value.date { font-family: var(--mono); font-size: 14px; }
+.field-value.area { font-family: var(--mono); font-size: 16px; font-weight: 600; }
+.field-value .unit { font-size: 12px; font-weight: 400; color: var(--slate-500); }
+.field-empty {
+  font-size: 13px; color: var(--slate-300); font-style: italic;
+}
+
+/* ── Transfer rows ── */
+.transfer-list { padding: 0 1.75rem; }
+.transfer-row {
+  display: grid;
+  grid-template-columns: 140px 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.2rem 0;
+  border-bottom: 1px solid var(--slate-100);
+}
+.transfer-row:last-child { border-bottom: none; }
+.tr-date { font-family: var(--mono); font-size: 12px; color: var(--slate-500); }
+.tr-party {
+  display: flex; flex-direction: column; gap: 2px;
+}
+.tr-name { font-size: 14px; font-weight: 500; }
+.tr-role { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--slate-300); }
+.tr-arrow {
+  display: flex; align-items: center; gap: 4px;
+  color: var(--gold); font-size: 20px;
+}
+.tr-sno {
+  min-width: 28px; height: 28px; border-radius: 50%;
+  background: var(--slate-100); color: var(--slate-500);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+}
+
+/* ── Lease deed ── */
+.lease-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 0;
+}
+.lease-cell {
+  padding: 1.25rem 1.75rem;
+  border-right: 1px solid var(--slate-100);
+  border-bottom: 1px solid var(--slate-100);
+}
+.lease-cell:last-child, .lease-cell:nth-child(3n) { border-right: none; }
+.lease-cell:nth-last-child(-n+3) { border-bottom: none; }
+
+/* ── Edit Modal ── */
+.modal-bg {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(10,20,35,0.7);
+  align-items: center; justify-content: center;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: var(--white); border-radius: 16px;
+  width: 600px; max-width: 95vw; max-height: 90vh; overflow-y: auto;
+  padding: 2rem; position: relative;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+.modal-title { font-size: 18px; font-weight: 600; margin-bottom: 1.5rem; color: var(--ink); }
+.m-close {
+  position: absolute; top: 1.25rem; right: 1.25rem;
+  background: var(--slate-100); border: none; border-radius: 50%;
+  width: 30px; height: 30px; cursor: pointer; font-size: 14px;
+  color: var(--slate-500); transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center;
+}
+.m-close:hover { background: var(--slate-300); }
+.m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.m-group { display: flex; flex-direction: column; gap: 5px; }
+.m-group.full { grid-column: span 2; }
+.m-label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--slate-500); }
+.m-input, .m-select {
+  font-family: var(--sans); font-size: 14px;
+  padding: 0.6rem 0.9rem; border-radius: 8px;
+  border: 1.5px solid var(--slate-100);
+  color: var(--ink); background: var(--off);
+  outline: none; transition: border-color 0.2s;
+}
+.m-input:focus, .m-select:focus { border-color: var(--gold); background: var(--white); }
+.m-actions { display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem; }
+.btn-cancel-m {
+  font-family: var(--sans); font-size: 13px; padding: 0.55rem 1.25rem;
+  border: 1.5px solid var(--slate-100); border-radius: 8px;
+  background: none; color: var(--slate-500); cursor: pointer;
+}
+.btn-save {
+  font-family: var(--sans); font-size: 13px; font-weight: 600;
+  padding: 0.55rem 1.5rem; border: none; border-radius: 8px;
+  background: var(--gold); color: var(--white); cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-save:hover { background: var(--gold-dim); }
+
+/* ── Add transfer btn ── */
+.btn-add {
+  display: flex; align-items: center; gap: 7px;
+  font-family: var(--sans); font-size: 13px; font-weight: 500;
+  color: var(--teal); border: 1.5px dashed rgba(29,158,143,0.4);
+  background: rgba(29,158,143,0.04); border-radius: 8px;
+  padding: 0.65rem 1.25rem; cursor: pointer; width: 100%;
+  justify-content: center; margin: 1rem 1.75rem;
+  width: calc(100% - 3.5rem);
+  transition: all 0.2s;
+}
+.btn-add:hover { background: rgba(29,158,143,0.1); border-color: var(--teal); }
+
+/* ── Toast ── */
+#toast {
+  position: fixed; bottom: 2rem; right: 2rem; z-index: 300;
+  background: var(--ink); color: var(--white);
+  border-left: 3px solid var(--green);
+  border-radius: 8px; padding: 0.8rem 1.2rem;
+  font-size: 13px; min-width: 220px;
+  transform: translateY(60px); opacity: 0;
+  transition: all 0.3s cubic-bezier(.4,0,.2,1);
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+
+/* ── Footer ── */
+footer {
+  background: var(--ink); color: rgba(255,255,255,0.3);
+  font-size: 11px; padding: 1rem 2.5rem;
+  display: flex; justify-content: space-between; align-items: center;
+}
+footer a { color: rgba(255,255,255,0.3); text-decoration: none; }
+footer a:hover { color: var(--gold-lt); }
+
+@media (max-width: 768px) {
+  .fields-grid { grid-template-columns: 1fr 1fr; }
+  .field-cell.full, .field-cell.wide { grid-column: span 2; }
+  .field-cell:nth-child(2n) { border-right: none; }
+  .tab-btn { padding: 0.8rem 0.9rem; font-size: 12px; }
+  .page-body { padding: 1.5rem 1rem 3rem; }
+  .header-body { flex-direction: column; align-items: flex-start; }
+  .header-meta { align-items: flex-start; text-align: left; }
+  .transfer-row { grid-template-columns: 1fr; }
+  .m-grid { grid-template-columns: 1fr; }
+  .m-group.full { grid-column: span 1; }
+}
+</style>
+</head>
+<body>
+
+<!-- Page Header -->
+<div class="page-header">
+  <div class="header-top">
+    <div class="logo-row">
+      <div class="hex">GIDC</div>
+      <div class="logo-text">
+        <div class="sup">Gujarat Industrial Development Corporation</div>
+        <div class="main">Plot Information System</div>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <a href="#">Dashboard</a>
+      <a href="#" class="cur">Plot Details</a>
+      <a href="#">Documents</a>
+      <a href="#">Reports</a>
+    </nav>
+  </div>
+  <div class="header-body">
+    <div>
+      <div class="plot-breadcrumb">ESTATES › VATVA GIDC › PLOT A-204</div>
+      <div class="plot-title">Plot No. A-204</div>
+      <div class="plot-subtitle">Vatva Industrial Estate, Ahmedabad – Gujarat</div>
+      <div class="plot-chips">
+        <span class="chip gold">Industrial Zone A</span>
+        <span class="chip teal">Chemical / Manufacturing</span>
+        <span class="chip sky">Freehold</span>
+      </div>
+    </div>
+    <div class="header-meta">
+      <div class="status-pill active"><span class="dot"></span>Active Allotment</div>
+      <div class="meta-item">Survey No. <strong>247/B</strong></div>
+      <div class="meta-item">District: <strong>Ahmedabad</strong></div>
+      <div class="meta-item">Taluka: <strong>Vatva</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('all', this)"><span class="tab-icon">📋</span>All Details</button>
+  <button class="tab-btn" onclick="switchTab('allotment', this)"><span class="tab-icon">🏷️</span>Allotment</button>
+  <button class="tab-btn" onclick="switchTab('transfer', this)"><span class="tab-icon">🔄</span>Plot Transfer</button>
+  <button class="tab-btn" onclick="switchTab('lease', this)"><span class="tab-icon">📜</span>Lease Deed</button>
+</div>
+
+<!-- Body -->
+<div class="page-body">
+
+  <!-- ═══════════════════════════════════ SECTION 1 – ALLOTMENT ═══ -->
+  <div class="section-card" id="sec-allotment">
+    <div class="section-head">
+      <div class="section-icon gold">🏷️</div>
+      <div class="section-head-text">
+        <div class="sec-num">Section 1</div>
+        <div class="sec-title">Allotment Details</div>
+      </div>
+      <div class="section-actions">
+        <button class="btn-edit" onclick="openModal('allotment')">✎ Edit</button>
+      </div>
+    </div>
+
+    <div class="fields-grid">
+      <div class="field-cell">
+        <div class="field-label"><span class="lnum">1.1</span>Date of Offer-cum-Allotment Letter</div>
+        <div class="field-value date" id="v-offerDate">14 March 2018</div>
+      </div>
+      <div class="field-cell wide">
+        <div class="field-label"><span class="lnum">1.2</span>Name of Allottee</div>
+        <div class="field-value" id="v-allotteeName">Shyam Plastics & Polymers Pvt. Ltd.</div>
+      </div>
+      <div class="field-cell">
+        <div class="field-label"><span class="lnum">1.3</span>Area (sq.m.)</div>
+        <div class="field-value area" id="v-area">2,450 <span class="unit">sq.m.</span></div>
+      </div>
+      <div class="field-cell">
+        <div class="field-label"><span class="lnum">1.4</span>Date of Licence Agreement</div>
+        <div class="field-value date" id="v-licenceDate">02 June 2018</div>
+      </div>
+      <div class="field-cell">
+        <div class="field-label"><span class="lnum">1.5</span>Possession Date</div>
+        <div class="field-value date" id="v-possessionDate">15 September 2018</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ SECTION 2 – TRANSFER ═══ -->
+  <div class="section-card" id="sec-transfer">
+    <div class="section-head">
+      <div class="section-icon teal">🔄</div>
+      <div class="section-head-text">
+        <div class="sec-num">Section 2</div>
+        <div class="sec-title">Details of Plot Transfer</div>
+      </div>
+      <div class="section-actions">
+        <button class="btn-edit" onclick="addTransferModal()">+ Add Transfer</button>
+      </div>
+    </div>
+
+    <div class="transfer-list" id="transferList"></div>
+    <button class="btn-add" onclick="addTransferModal()">+ Record New Transfer</button>
+  </div>
+
+  <!-- ═══════════════════════════════════ SECTION 3 – LEASE DEED ═══ -->
+  <div class="section-card" id="sec-lease">
+    <div class="section-head">
+      <div class="section-icon sky">📜</div>
+      <div class="section-head-text">
+        <div class="sec-num">Section 3</div>
+        <div class="sec-title">Details of Lease Deed</div>
+      </div>
+      <div class="section-actions">
+        <button class="btn-edit" onclick="openModal('lease')">✎ Edit</button>
+      </div>
+    </div>
+
+    <div class="fields-grid lease-grid">
+      <div class="field-cell">
+        <div class="field-label"><span class="lnum">3.1</span>Execution Date of Lease Deed</div>
+        <div class="field-value date" id="v-leaseDate">10 January 2019</div>
+      </div>
+      <div class="field-cell">
+        <div class="field-label">Lease Period</div>
+        <div class="field-value" id="v-leasePeriod">99 <span class="unit">Years</span></div>
+      </div>
+      <div class="field-cell">
+        <div class="field-label">Lease Expiry Date</div>
+        <div class="field-value date" id="v-leaseExpiry">10 January 2118</div>
+      </div>
+      <div class="field-cell">
+        <div class="field-label">Annual Lease Rent (₹)</div>
+        <div class="field-value" id="v-leaseRent">₹ 1,22,500</div>
+      </div>
+      <div class="field-cell">
+        <div class="field-label">Stamp Duty Paid</div>
+        <div class="field-value" id="v-stampDuty">₹ 36,750</div>
+      </div>
+      <div class="field-cell">
+        <div class="field-label">Registration No.</div>
+        <div class="field-value" id="v-regNo" style="font-family:var(--mono);font-size:13px">GJ/AMD/2019/00347</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page-body -->
+
+<!-- ═══════════════ ALLOTMENT EDIT MODAL ═══ -->
+<div class="modal-bg" id="allotModal">
+  <div class="modal">
+    <div class="modal-title">Edit Allotment Details</div>
+    <button class="m-close" onclick="closeModal('allotModal')">✕</button>
+    <div class="m-grid">
+      <div class="m-group">
+        <div class="m-label">1.1 Date of Offer-cum-Allotment Letter</div>
+        <input class="m-input" type="date" id="m-offerDate">
+      </div>
+      <div class="m-group">
+        <div class="m-label">1.3 Area (sq.m.)</div>
+        <input class="m-input" type="number" id="m-area" placeholder="e.g. 2450">
+      </div>
+      <div class="m-group full">
+        <div class="m-label">1.2 Name of Allottee</div>
+        <input class="m-input" type="text" id="m-allotteeName" placeholder="Full legal name of allottee / company">
+      </div>
+      <div class="m-group">
+        <div class="m-label">1.4 Date of Licence Agreement</div>
+        <input class="m-input" type="date" id="m-licenceDate">
+      </div>
+      <div class="m-group">
+        <div class="m-label">1.5 Possession Date</div>
+        <input class="m-input" type="date" id="m-possessionDate">
+      </div>
+    </div>
+    <div class="m-actions">
+      <button class="btn-cancel-m" onclick="closeModal('allotModal')">Cancel</button>
+      <button class="btn-save" onclick="saveAllotment()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TRANSFER ADD MODAL ═══ -->
+<div class="modal-bg" id="transferModal">
+  <div class="modal">
+    <div class="modal-title" id="transferModalTitle">Record Plot Transfer</div>
+    <button class="m-close" onclick="closeModal('transferModal')">✕</button>
+    <div class="m-grid">
+      <div class="m-group full">
+        <div class="m-label">2.1 Transfer Date</div>
+        <input class="m-input" type="date" id="m-transDate">
+      </div>
+      <div class="m-group">
+        <div class="m-label">2.2 Transferor Name (From)</div>
+        <input class="m-input" type="text" id="m-transferor" placeholder="Previous owner / company">
+      </div>
+      <div class="m-group">
+        <div class="m-label">2.2 Transferee Name (To)</div>
+        <input class="m-input" type="text" id="m-transferee" placeholder="New owner / company">
+      </div>
+      <div class="m-group">
+        <div class="m-label">Transfer Fee Paid (₹)</div>
+        <input class="m-input" type="text" id="m-transFee" placeholder="e.g. 50000">
+      </div>
+      <div class="m-group">
+        <div class="m-label">Order / Reference No.</div>
+        <input class="m-input" type="text" id="m-transRef" placeholder="GIDC order reference">
+      </div>
+    </div>
+    <div class="m-actions">
+      <button class="btn-cancel-m" onclick="closeModal('transferModal')">Cancel</button>
+      <button class="btn-save" onclick="saveTransfer()">Save Transfer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ LEASE EDIT MODAL ═══ -->
+<div class="modal-bg" id="leaseModal">
+  <div class="modal">
+    <div class="modal-title">Edit Lease Deed Details</div>
+    <button class="m-close" onclick="closeModal('leaseModal')">✕</button>
+    <div class="m-grid">
+      <div class="m-group">
+        <div class="m-label">3.1 Execution Date of Lease Deed</div>
+        <input class="m-input" type="date" id="m-leaseDate">
+      </div>
+      <div class="m-group">
+        <div class="m-label">Lease Period (Years)</div>
+        <input class="m-input" type="number" id="m-leasePeriod" placeholder="e.g. 99">
+      </div>
+      <div class="m-group">
+        <div class="m-label">Annual Lease Rent (₹)</div>
+        <input class="m-input" type="text" id="m-leaseRent" placeholder="e.g. 122500">
+      </div>
+      <div class="m-group">
+        <div class="m-label">Stamp Duty Paid (₹)</div>
+        <input class="m-input" type="text" id="m-stampDuty" placeholder="e.g. 36750">
+      </div>
+      <div class="m-group">
+        <div class="m-label">Registration No.</div>
+        <input class="m-input" type="text" id="m-regNo" placeholder="e.g. GJ/AMD/2019/00347">
+      </div>
+    </div>
+    <div class="m-actions">
+      <button class="btn-cancel-m" onclick="closeModal('leaseModal')">Cancel</button>
+      <button class="btn-save" onclick="saveLease()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<footer>
+  <span>© 2025 Gujarat Industrial Development Corporation · All Rights Reserved</span>
+  <span style="display:flex;gap:1.5rem;"><a href="#">Help</a><a href="#">Privacy Policy</a><a href="#">GIDC.gov.in</a></span>
+</footer>
+
+<script>
+// ── Initial transfer data ──
+let transfers = [
+  { date:'2021-07-12', transferor:'Shyam Plastics & Polymers Pvt. Ltd.', transferee:'Narayan Polymers Ltd.', fee:'₹ 75,000', ref:'GIDC/VAT/TRF/2021/0112' },
+  { date:'2023-03-28', transferor:'Narayan Polymers Ltd.', transferee:'Akshar Chemicals & Industries', fee:'₹ 90,000', ref:'GIDC/VAT/TRF/2023/0047' },
+];
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso + 'T00:00:00');
+  return d.toLocaleDateString('en-IN', { day:'2-digit', month:'long', year:'numeric' });
+}
+
+function renderTransfers() {
+  const list = document.getElementById('transferList');
+  if (!transfers.length) {
+    list.innerHTML = '<div style="padding:2rem 1.75rem;color:var(--slate-300);font-size:13px;font-style:italic;">No transfers recorded for this plot.</div>';
+    return;
+  }
+  list.innerHTML = transfers.map((t,i) => `
+    <div class="transfer-row">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="tr-sno">${i+1}</div>
+        <div>
+          <div style="font-size:10px;color:var(--slate-300);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;">Transfer Date</div>
+          <div class="tr-date">${fmtDate(t.date)}</div>
+          <div style="font-size:10px;color:var(--slate-300);margin-top:4px;">${t.ref}</div>
+        </div>
+      </div>
+      <div class="tr-party">
+        <div class="tr-role">Transferor (From)</div>
+        <div class="tr-name">${t.transferor}</div>
+      </div>
+      <div class="tr-arrow">→</div>
+      <div class="tr-party">
+        <div class="tr-role">Transferee (To)</div>
+        <div class="tr-name">${t.transferee}</div>
+        <div style="margin-top:4px;font-size:11px;color:var(--slate-300);">Fee: ${t.fee}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Tab switching ──
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['allotment','transfer','lease'].forEach(s => {
+    const el = document.getElementById('sec-' + s);
+    el.style.display = (tab === 'all' || tab === s) ? '' : 'none';
+  });
+}
+
+// ── Modals ──
+function openModal(type) {
+  if (type === 'allotment') {
+    document.getElementById('allotModal').classList.add('open');
+  } else if (type === 'lease') {
+    document.getElementById('leaseModal').classList.add('open');
+  }
+}
+function addTransferModal() {
+  ['m-transDate','m-transferor','m-transferee','m-transFee','m-transRef'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('transferModal').classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Close on backdrop click
+document.querySelectorAll('.modal-bg').forEach(bg => {
+  bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); });
+});
+
+// ── Save Allotment ──
+function saveAllotment() {
+  const n = document.getElementById('m-allotteeName').value.trim();
+  const a = document.getElementById('m-area').value.trim();
+  const od = document.getElementById('m-offerDate').value;
+  const ld = document.getElementById('m-licenceDate').value;
+  const pd = document.getElementById('m-possessionDate').value;
+  if (!n || !a) { toast('⚠ Please fill Name and Area fields.'); return; }
+  if (n) document.getElementById('v-allotteeName').textContent = n;
+  if (a) document.getElementById('v-area').innerHTML = Number(a).toLocaleString('en-IN') + ' <span class="unit">sq.m.</span>';
+  if (od) document.getElementById('v-offerDate').textContent = fmtDate(od);
+  if (ld) document.getElementById('v-licenceDate').textContent = fmtDate(ld);
+  if (pd) document.getElementById('v-possessionDate').textContent = fmtDate(pd);
+  closeModal('allotModal');
+  toast('✓ Allotment details updated successfully');
+}
+
+// ── Save Transfer ──
+function saveTransfer() {
+  const d = document.getElementById('m-transDate').value;
+  const from = document.getElementById('m-transferor').value.trim();
+  const to = document.getElementById('m-transferee').value.trim();
+  const fee = document.getElementById('m-transFee').value.trim();
+  const ref = document.getElementById('m-transRef').value.trim();
+  if (!d || !from || !to) { toast('⚠ Date, Transferor and Transferee are required.'); return; }
+  transfers.push({ date:d, transferor:from, transferee:to, fee: fee ? '₹ ' + Number(fee).toLocaleString('en-IN') : '—', ref: ref || '—' });
+  renderTransfers();
+  closeModal('transferModal');
+  toast('✓ Transfer record added successfully');
+}
+
+// ── Save Lease ──
+function saveLease() {
+  const ld = document.getElementById('m-leaseDate').value;
+  const lp = document.getElementById('m-leasePeriod').value;
+  const lr = document.getElementById('m-leaseRent').value.trim();
+  const sd = document.getElementById('m-stampDuty').value.trim();
+  const rn = document.getElementById('m-regNo').value.trim();
+  if (ld) {
+    document.getElementById('v-leaseDate').textContent = fmtDate(ld);
+    if (lp) {
+      const exp = new Date(ld + 'T00:00:00');
+      exp.setFullYear(exp.getFullYear() + Number(lp));
+      document.getElementById('v-leaseExpiry').textContent = exp.toLocaleDateString('en-IN', { day:'2-digit', month:'long', year:'numeric' });
+    }
+  }
+  if (lp) document.getElementById('v-leasePeriod').innerHTML = lp + ' <span class="unit">Years</span>';
+  if (lr) document.getElementById('v-leaseRent').textContent = '₹ ' + Number(lr).toLocaleString('en-IN');
+  if (sd) document.getElementById('v-stampDuty').textContent = '₹ ' + Number(sd).toLocaleString('en-IN');
+  if (rn) document.getElementById('v-regNo').textContent = rn;
+  closeModal('leaseModal');
+  toast('✓ Lease deed details updated successfully');
+}
+
+// ── Toast ──
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── Init ──
+renderTransfers();
+</script>
+</body>
+</html>
